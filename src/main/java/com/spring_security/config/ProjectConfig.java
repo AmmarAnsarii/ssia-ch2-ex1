@@ -48,7 +48,17 @@ public class ProjectConfig {
 		
 		http.httpBasic(Customizer.withDefaults());
 		
-		return http.build();
+		/**
+		 * Rule - Starts with "/admin/" -> followed by whatever, then all endpoints must be authenticated.
+		 *  The specific endpoint - "/student/foo" will be authenticated. 
+		 */
+		http.authorizeHttpRequests(c -> c.requestMatchers("/admin/**").hasAnyRole("ADMIN")
+				                         .requestMatchers("/student/foo").authenticated()
+				                         .requestMatchers("/mobile-number/{code:[0-9]+}").permitAll()
+				                         .anyRequest().authenticated());
 		
+		http.csrf(csrf -> csrf.disable());
+		
+		return http.build();		
 	}
 }
