@@ -2,6 +2,7 @@ package com.spring_security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -17,6 +18,22 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class ProjectConfig {
 
+    /**
+     * Creates an in-memory user store containing two users.
+     *
+     * <p>Users:
+     * <ul>
+     *     <li><b>john</b> - Role: ADMIN</li>
+     *     <li><b>jane</b> - Role: MANAGER</li>
+     * </ul>
+     *
+     * <p>Since the users exist only in memory, they are recreated every time
+     * the application starts. This is useful for demos and testing without
+     * requiring a database.
+     *
+     * @return an {@link UserDetailsService} backed by an
+     *         {@link InMemoryUserDetailsManager}
+     */
 	@Bean
 	UserDetailsService userDetailsService() {
 		
@@ -47,6 +64,12 @@ public class ProjectConfig {
 	SecurityFilterChain securityFilterChain(HttpSecurity http) {
 		
 		http.httpBasic(Customizer.withDefaults());
+		
+		http.csrf(csrf -> csrf.disable());
+		
+		http.authorizeHttpRequests(c -> c.requestMatchers(HttpMethod.GET, "/a").authenticated()
+				                         .requestMatchers(HttpMethod.POST, "/a").permitAll()
+				                         .anyRequest().denyAll());
 		
 		return http.build();
 		
